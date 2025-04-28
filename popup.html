@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>LeetCode Interview Prep Assistant</title>
+  <style>
+    :root {
+      --bg-primary: #1a1a1a;
+      --bg-secondary: #262626;
+      --bg-tertiary: #2d2d2d;
+      --text-primary: #e0e0e0;
+      --text-secondary: #b0b0b0;
+      --accent-color: #ff9632; /* LeetCode orange */
+      --accent-hover: #e5802a;
+      --success-color: #2db55d; /* LeetCode green */
+      --success-hover: #25a050;
+      --border-color: #444444;
+      --code-bg: #2d2d2d;
+      --error-bg: #350707;
+      --error-border: #b91c1c;
+      --error-text: #f87171;
+    }
+    
+    body {
+      width: 450px;
+      min-height: 350px;
+      padding: 20px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      margin: 0;
+      line-height: 1.5;
+      transition: background-color 0.3s ease;
+    }
+    
+    h2 {
+      color: var(--accent-color);
+      font-size: 20px;
+      margin-top: 0;
+      margin-bottom: 20px;
+      text-align: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+      font-weight: 600;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    h2::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background-color: var(--accent-color);
+      transition: all 0.5s ease;
+      transform: translateX(-50%);
+    }
+    
+    body:hover h2::after {
+      width: 70%;
+    }
+    
+    .problem-title {
+      font-weight: 600;
+      margin-bottom: 15px;
+      font-size: 16px;
+      color: var(--text-primary);
+      text-align: center;
+      background-color: var(--bg-tertiary);
+      padding: 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      border-left: 3px solid var(--accent-color);
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .problem-title::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 150, 50, 0.1), transparent);
+      transform: translateX(-100%);
+      animation: shimmer 3s infinite;
+    }
+    
+    @keyframes shimmer {
+      100% { transform: translateX(100%); }
+    }
+    
+    .section {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 8px;
+      background-color: var(--bg-secondary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      border-left: 0 solid var(--accent-color);
+      transform: translateZ(0);
+      opacity: 0.85;
+    }
+    
+    .section:hover {
+      transform: translateY(-2px) translateZ(0);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+      opacity: 1;
+    }
+    
+    .section.active {
+      border-left: 3px solid var(--accent-color);
+      background-color: rgba(46, 46, 46, 0.95);
+      opacity: 1;
+    }
+    
+    .section-title {
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--accent-color);
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      position: relative;
+      transition: transform 0.2s ease;
+    }
+    
+    .section:hover .section-title {
+      transform: translateX(3px);
+    }
+    
+    .section-title::before {
+      content: "•";
+      margin-right: 8px;
+      color: var(--accent-color);
+      font-size: 18px;
+      transition: all 0.3s ease;
+    }
+    
+    .section.completed .section-title::before {
+      content: "✓";
+      color: var(--success-color);
+      animation: checkmark 0.5s ease-in-out;
+    }
+    
+    @keyframes checkmark {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.5); opacity: 0.7; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 50px;
+      color: var(--text-secondary);
+      font-style: italic;
+      position: relative;
+    }
+    
+    .loading::after {
+      content: "";
+      width: 1em;
+      animation: loadingDots 1.5s infinite;
+      display: inline-block;
+      text-align: left;
+    }
+    
+    @keyframes loadingDots {
+      0%, 20% { content: "."; }
+      40% { content: ".."; }
+      60%, 100% { content: "..."; }
+    }
+    
+    #initial-loading {
+      margin-top: 100px;
+      position: relative;
+    }
+    
+    #initial-loading::before {
+      content: '⚙️';
+      font-size: 24px;
+      margin-right: 10px;
+      display: inline-block;
+      animation: rotate 2s linear infinite;
+    }
+    
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    .error {
+      color: var(--error-text);
+      padding: 12px;
+      border: 1px solid var(--error-border);
+      border-radius: 8px;
+      background-color: var(--error-bg);
+      margin-top: 12px;
+      animation: errorPulse 2s infinite;
+    }
+    
+    @keyframes errorPulse {
+      0%, 100% { box-shadow: 0 0 0 rgba(185, 28, 28, 0.4); }
+      50% { box-shadow: 0 0 10px rgba(185, 28, 28, 0.7); }
+    }
+    
+    .content-area {
+      margin-top: 10px;
+      padding: 12px;
+      background-color: var(--bg-tertiary);
+      border-radius: 6px;
+      min-height: 30px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      color: var(--text-primary);
+      font-size: 13px;
+      transition: all 0.3s ease;
+      overflow: hidden;
+      transform-origin: top;
+    }
+    
+    .content-area[style*="block"] {
+      animation: slideDown 0.3s ease-out forwards;
+    }
+    
+    @keyframes slideDown {
+      from { 
+        max-height: 0;
+        opacity: 0;
+        transform: scaleY(0); 
+      }
+      to { 
+        max-height: 1000px;
+        opacity: 1;
+        transform: scaleY(1); 
+      }
+    }
+    
+    button.reveal-button {
+      padding: 10px 14px;
+      background-color: var(--accent-color);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      width: 100%;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    button.reveal-button::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 5px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.5);
+      opacity: 0;
+      border-radius: 100%;
+      transform: scale(1, 1) translate(-50%);
+      transform-origin: 50% 50%;
+    }
+    
+    @keyframes ripple {
+      0% {
+        transform: scale(0, 0);
+        opacity: 0.5;
+      }
+      100% {
+        transform: scale(100, 100);
+        opacity: 0;
+      }
+    }
+    
+    button.reveal-button:active::after {
+      animation: ripple 0.6s ease-out;
+    }
+    
+    button.reveal-button:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    button.reveal-button:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    button.reveal-button:disabled {
+      background-color: var(--border-color);
+      cursor: not-allowed;
+      opacity: 0.7;
+      transform: translateY(0);
+      box-shadow: none;
+    }
+    
+    pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      background-color: var(--code-bg);
+      padding: 12px;
+      border-radius: 6px;
+      font-family: 'Fira Code', 'Consolas', monospace;
+      font-size: 13px;
+      margin: 8px 0;
+      border-left: 3px solid var(--accent-color);
+      position: relative;
+      overflow-x: auto;
+    }
+    
+    pre::before {
+      content: "code";
+      position: absolute;
+      right: 10px;
+      top: 5px;
+      font-size: 10px;
+      color: var(--text-secondary);
+      opacity: 0.7;
+    }
+    
+    code {
+      background-color: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: 'Fira Code', 'Consolas', monospace;
+      font-size: 0.92em;
+    }
+    
+    ul {
+      padding-left: 20px;
+      margin: 8px 0;
+    }
+    
+    li {
+      margin-bottom: 8px;
+      position: relative;
+    }
+    
+    ul li::before {
+      content: "•";
+      color: var(--accent-color);
+      font-weight: bold;
+      display: inline-block;
+      width: 1em;
+      margin-left: -1em;
+    }
+    
+    .content-area ul {
+      padding-left: 20px;
+      margin: 8px 0;
+    }
+
+    .content-area li {
+      margin-bottom: 8px;
+      line-height: 1.5;
+      transition: transform 0.2s ease;
+    }
+    
+    .content-area li:hover {
+      transform: translateX(3px);
+    }
+
+    .content-area strong {
+      color: var(--accent-color);
+      margin-right: 5px;
+    }
+    
+    .progress-indicator {
+      height: 3px;
+      width: 100%;
+      background-color: var(--border-color);
+      margin-top: 10px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 3px;
+    }
+    
+    .progress-indicator::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 30%;
+      background-color: var(--accent-color);
+      background-image: linear-gradient(
+        to right,
+        var(--accent-color) 0%,
+        var(--success-color) 50%,
+        var(--accent-color) 100%
+      );
+      background-size: 200% auto;
+      animation: progressGradient 2s ease-in-out infinite, progress 1.5s ease-in-out infinite;
+    }
+    
+    @keyframes progressGradient {
+      0% { background-position: 0 0; }
+      100% { background-position: 200% 0; }
+    }
+    
+    @keyframes progress {
+      0% { left: -30%; }
+      100% { left: 100%; }
+    }
+    
+    /* Fade-in animation for entire page */
+    #main-content {
+      animation: fadeIn 0.5s ease-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Staggered loading for sections */
+    .section {
+      animation: sectionFadeIn 0.5s ease-out backwards;
+    }
+    
+    .section:nth-child(1) { animation-delay: 0.1s; }
+    .section:nth-child(2) { animation-delay: 0.2s; }
+    .section:nth-child(3) { animation-delay: 0.3s; }
+    .section:nth-child(4) { animation-delay: 0.4s; }
+    .section:nth-child(5) { animation-delay: 0.5s; }
+    
+    @keyframes sectionFadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 0.85; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <h2>LeetCode Interview Prep Assistant</h2>
+
+  <div id="initial-loading" class="loading">Loading problem details</div>
+
+  <div id="main-content" style="display: none;">
+    <div class="problem-title" id="problem-title"></div>
+
+    <!-- 1. Optimal Complexity (Shown by default) -->
+    <div class="section active">
+      <div class="section-title">Optimal Complexity</div>
+      <div id="complexity-content" class="content-area">Analyzing problem...</div>
+    </div>
+
+    <!-- 2. Common Approaches (Hidden initially) -->
+    <div class="section">
+      <div class="section-title">Common Approaches</div>
+      <div id="approaches-content" class="content-area" style="display: none;"></div>
+      <button id="btn-show-approaches" class="reveal-button">Show Approaches</button>
+    </div>
+
+    <!-- 3. Pitfalls / Edge Cases (Hidden initially) -->
+    <div class="section">
+      <div class="section-title">Common Pitfalls & Edge Cases</div>
+      <div id="pitfalls-content" class="content-area" style="display: none;"></div>
+      <button id="btn-show-pitfalls" class="reveal-button">Show Pitfalls</button>
+    </div>
+
+    <!-- 4. Pseudocode Outline (Hidden initially) -->
+    <div class="section">
+      <div class="section-title">Pseudocode Outline</div>
+      <div id="pseudocode-content" class="content-area" style="display: none;"></div>
+      <button id="btn-show-pseudocode" class="reveal-button">Show Pseudocode</button>
+    </div>
+
+    <!-- 5. Prerequisite Knowledge -->
+    <div class="section">
+      <div class="section-title">Prerequisite Knowledge</div>
+      <div id="prereqs-content" class="content-area" style="display: none;"></div>
+      <button id="btn-show-prereqs" class="reveal-button">Show Prerequisites</button>
+    </div>
+  </div>
+
+  <div id="error-container" style="display: none;"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
